@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VGSI PILE 월간 경영보고</title>
+  <style>
+    :root{--navy:#102a43;--blue:#1677c8;--sky:#eaf4fb;--ink:#17212b;--muted:#667085;--line:#d8e0e8;--bg:#f4f6f8;--white:#fff;--green:#13795b;--orange:#b54708;--red:#b42318}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font-family:"Malgun Gothic","Segoe UI",Arial,sans-serif;letter-spacing:0}
+    button{font:inherit}
+    .app{max-width:1500px;margin:0 auto;padding:20px}
+    header{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:10px}
+    .brand{font-size:12px;font-weight:800;color:var(--blue);margin-bottom:5px}
+    h1{font-size:26px;line-height:1.25;margin:0 0 6px;color:var(--navy)}
+    h2{font-size:18px;margin:0 0 12px;color:var(--navy)}
+    h3{font-size:14px;margin:0;color:var(--navy)}
+    p{font-size:13px;line-height:1.6;color:#344054;margin:7px 0 0}
+    .meta{font-size:12px;color:var(--muted);line-height:1.55;text-align:right}
+    .lang-bar{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+    .lang-btn{border:1px solid #d7dee8;background:#fff;border-radius:20px;padding:5px 14px;font-size:12px;cursor:pointer;font-family:inherit;color:#667085;transition:all .15s}
+    .lang-btn.active{background:#185fa5;color:#fff;border-color:#185fa5}
+    .lang-btn:hover:not(.active){background:#f0f4f8;border-color:#b8c8dc}
+    .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:15px;overflow-x:auto}
+    .tab{border:0;background:transparent;color:var(--muted);padding:10px 14px;font-weight:700;white-space:nowrap;cursor:pointer;border-bottom:3px solid transparent}
+    .tab.active{color:var(--blue);border-bottom-color:var(--blue)}
+    .view{display:none}.view.active{display:block}
+    .panel,.kpi,.alert{background:var(--white);border:1px solid var(--line);border-radius:8px}
+    .panel{padding:16px}
+    .kpi-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:14px}
+    .kpi{padding:14px;min-height:112px}
+    .kpi span{display:block;font-size:11px;color:var(--muted);margin-bottom:9px}
+    .kpi strong{display:block;font-size:23px;color:var(--navy);line-height:1.2}
+    .kpi small{display:block;font-size:11px;margin-top:7px;color:var(--muted)}
+    .kpi .good{color:var(--green)}.kpi .bad{color:var(--red)}
+    .alerts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:14px}
+    .alert{padding:13px;border-top-width:4px}.alert.positive{border-top-color:var(--green)}.alert.risk{border-top-color:var(--red)}.alert.watch{border-top-color:var(--orange)}
+    .alert p{font-size:12px}
+    .grid-2{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin-bottom:14px}
+    .grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
+    .legend{display:flex;gap:15px;justify-content:flex-end;font-size:11px;color:var(--muted)}
+    .legend span{display:flex;align-items:center;gap:5px}.legend i{width:16px;height:3px;display:inline-block}
+    .chart-svg{width:100%;height:auto;min-height:220px}.chart-svg text{font-family:"Malgun Gothic";font-size:11px;fill:#667085}
+    .bar-row,.mix-row{display:grid;grid-template-columns:150px 1fr 135px;align-items:center;gap:10px;margin:12px 0;font-size:12px}
+    .bar-row span,.mix-row span{font-weight:700}.bar-row strong,.mix-row strong{text-align:right}
+    .bar-track,.mix-track{height:14px;border-radius:999px;background:#edf2f7;overflow:hidden}.bar-track i,.mix-track i{height:100%;display:block;background:var(--blue);border-radius:999px}
+    .mix-track i{background:var(--green)}
+    .quality-list{display:grid;gap:10px}
+    .quality-item{display:grid;grid-template-columns:170px 1fr 120px;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid #e9eef3}
+    .quality-item:last-child{border-bottom:0}.quality-item span{font-size:12px;font-weight:700}
+    .quality-track{height:12px;background:#edf2f7;border-radius:999px;position:relative;overflow:hidden}
+    .quality-track i{height:100%;display:block;border-radius:999px}.quality-track i.good{background:var(--green)}.quality-track i.bad{background:var(--red)}.quality-track i.watch{background:var(--orange)}
+    .quality-item strong{text-align:right;font-size:12px}
+    .kpi-number{display:block;font-size:25px;color:var(--navy);margin:8px 0}
+    table{width:100%;border-collapse:collapse;font-size:12px}
+    th,td{padding:10px;border-bottom:1px solid #e8edf2;text-align:left;line-height:1.45}
+    th{background:#eef5fa;color:var(--navy);white-space:nowrap}
+    td.num{text-align:right;font-variant-numeric:tabular-nums}
+    .status{display:inline-block;padding:4px 7px;border-radius:999px;font-size:11px;font-weight:800}.status.good{background:#e6f4ee;color:var(--green)}.status.bad{background:#fdeceb;color:var(--red)}.status.watch{background:#fff3e6;color:var(--orange)}
+    .callout{border-left:4px solid var(--blue);background:#f7fafc;padding:12px;font-size:13px;line-height:1.65;margin-top:12px}
+    .source{font-size:11px;color:var(--muted);margin-top:10px}
+    @media(max-width:1100px){.kpi-grid{grid-template-columns:repeat(3,1fr)}.alerts{grid-template-columns:repeat(2,1fr)}.grid-3{grid-template-columns:1fr 1fr}}
+    @media(max-width:760px){.app{padding:12px}header{display:block}.meta{text-align:left;margin-top:8px}.kpi-grid,.alerts,.grid-2,.grid-3{grid-template-columns:1fr}.bar-row,.mix-row{grid-template-columns:100px 1fr 100px}.quality-item{grid-template-columns:120px 1fr}.quality-item strong{grid-column:1/-1;text-align:left}}
+    @media(max-width:480px){h1{font-size:21px}.tab{padding:8px 10px;font-size:13px}.kpi strong{font-size:19px}.lang-btn{padding:4px 11px;font-size:11px}}
+  </style>
+</head>
+<body>
+<main class="app">
+  <header>
+    <div>
+      <div class="brand">(주) GS건설 · VGSI PILE</div>
+      <h1 data-i18n="pile-title">월간 경영보고 대시보드</h1>
+      <p data-i18n="pile-sub">2026년 5월 · Company OneDrive KPI 보고항목 + 생산·품질 Excel 통합</p>
+    </div>
+    <div class="meta"><span data-i18n="pile-meta1">보고 기준 2026년 5월</span><br><span data-i18n="pile-meta2">생성</span> 2026. 6. 9. AM 8:59:42</div>
+  </header>
+
+  <div class="lang-bar">
+    <button class="lang-btn active" data-lang="ko">🇰🇷 한국어</button>
+    <button class="lang-btn" data-lang="en">🇺🇸 English</button>
+    <button class="lang-btn" data-lang="vi">🇻🇳 Tiếng Việt</button>
+  </div>
+
+  <nav class="tabs" aria-label="보고서 화면">
+    <button class="tab active" data-view="summary" data-i18n="tab-summary">경영 요약</button>
+    <button class="tab" data-view="production" data-i18n="tab-production">생산·재고·출하</button>
+    <button class="tab" data-view="quality" data-i18n="tab-quality">품질·원가</button>
+    <button class="tab" data-view="facility" data-i18n="tab-facility">설비·안전·환경</button>
+    <button class="tab" data-view="sources" data-i18n="tab-sources">원본 출처</button>
+  </nav>
+
+  <section id="summary" class="view active">
+    <div class="kpi-grid">
+      <article class="kpi"><span data-i18n="kpi-s1">5월 생산량</span><strong>9,035톤</strong><small class="good" data-i18n="kpi-s1n">목표 대비 112.9%</small></article>
+      <article class="kpi"><span data-i18n="kpi-s2">누계 생산량</span><strong>38,063톤</strong><small data-i18n="kpi-s2n">연간 목표 대비 42.3%</small></article>
+      <article class="kpi"><span data-i18n="kpi-s3">Grade II 하자율</span><strong>0.9%</strong><small class="good" data-i18n="kpi-s3n">목표 2.8%</small></article>
+      <article class="kpi"><span data-i18n="kpi-s4">Concrete Loss</span><strong class="bad">11.2%</strong><small data-i18n="kpi-s4n">목표 7.0%</small></article>
+      <article class="kpi"><span data-i18n="kpi-s5">설비 정지시간</span><strong>9시간 25분</strong><small data-i18n="kpi-s5n">7건 발생</small></article>
+      <article class="kpi"><span data-i18n="kpi-s6">안전사고</span><strong class="good">0건</strong><small data-i18n="kpi-s6n">무재해 159일</small></article>
+    </div>
+    <div class="alerts">
+      <article class="alert positive"><h3 data-i18n="al1h">생산 목표 초과</h3><p data-i18n="al1p">5월 생산 9,035톤으로 목표 대비 112.9% 달성했습니다.</p></article>
+      <article class="alert risk"><h3 data-i18n="al2h">Concrete Loss 개선 필요</h3><p data-i18n="al2p">실적 11.2%로 목표 7.0% 대비 4.18%p 초과했습니다.</p></article>
+      <article class="alert risk"><h3 data-i18n="al3h">Concrete 원가 상승</h3><p data-i18n="al3p">평균 ₫507,455/톤으로 계획 대비 28.5% 높습니다.</p></article>
+      <article class="alert watch"><h3 data-i18n="al4h">완제품 재고 감소</h3><p data-i18n="al4p">5월말 2,231EA로 전월 대비 -15.1% 감소했습니다.</p></article>
+      <article class="alert positive"><h3 data-i18n="al5h">안전사고 Zero</h3><p data-i18n="al5p">5월 중대·경미 사고 0건이며 무재해 159일을 기록했습니다.</p></article>
+    </div>
+    <div class="grid-2">
+      <article class="panel"><h2 data-i18n="chart1h">월별 생산 실적</h2><div class="legend"><span><i style="background:#1677c8"></i><span data-i18n="leg-actual">실적</span></span><span><i style="background:#8a98a8"></i><span data-i18n="leg-plan">계획</span></span></div><svg class="chart-svg" viewBox="0 0 720 250" role="img"><line x1="46" y1="214" x2="702" y2="214" stroke="#e4e9ef"/><text x="38" y="218" text-anchor="end">0</text><line x1="46" y1="165" x2="702" y2="165" stroke="#e4e9ef"/><text x="38" y="169" text-anchor="end">2,500</text><line x1="46" y1="116" x2="702" y2="116" stroke="#e4e9ef"/><text x="38" y="120" text-anchor="end">5,000</text><line x1="46" y1="67" x2="702" y2="67" stroke="#e4e9ef"/><text x="38" y="71" text-anchor="end">7,500</text><line x1="46" y1="18" x2="702" y2="18" stroke="#e4e9ef"/><text x="38" y="22" text-anchor="end">10,000</text><polyline points="46,74.19319999999999 210,140.892 374,47.9292 538,24.0564 702,36.914" fill="none" stroke="#1677c8" stroke-width="3" stroke-linejoin="round"/><circle cx="46" cy="74.19319999999999" r="4" fill="#1677c8"><title>실적: 7,133</title></circle><circle cx="210" cy="140.892" r="4" fill="#1677c8"><title>실적: 3,730</title></circle><circle cx="374" cy="47.9292" r="4" fill="#1677c8"><title>실적: 8,473</title></circle><circle cx="538" cy="24.0564" r="4" fill="#1677c8"><title>실적: 9,691</title></circle><circle cx="702" cy="36.914" r="4" fill="#1677c8"><title>실적: 9,035</title></circle><polyline points="46,96.4 210,76.8 374,57.2 538,57.2 702,57.2" fill="none" stroke="#8a98a8" stroke-width="3" stroke-linejoin="round"/><circle cx="46" cy="96.4" r="4" fill="#8a98a8"><title>계획: 6,000</title></circle><circle cx="210" cy="76.8" r="4" fill="#8a98a8"><title>계획: 7,000</title></circle><circle cx="374" cy="57.2" r="4" fill="#8a98a8"><title>계획: 8,000</title></circle><circle cx="538" cy="57.2" r="4" fill="#8a98a8"><title>계획: 8,000</title></circle><circle cx="702" cy="57.2" r="4" fill="#8a98a8"><title>계획: 8,000</title></circle><text x="46" y="240" text-anchor="middle" data-i18n="m1">1월</text><text x="210" y="240" text-anchor="middle" data-i18n="m2">2월</text><text x="374" y="240" text-anchor="middle" data-i18n="m3">3월</text><text x="538" y="240" text-anchor="middle" data-i18n="m4">4월</text><text x="702" y="240" text-anchor="middle" data-i18n="m5">5월</text></svg><div class="source">Source: Summary F5:G6, A_Production E3:I18</div></article>
+      <article class="panel"><h2 data-i18n="chart2h">5월 제품 Mix</h2><div class="mix-row"><span>D300</span><div class="mix-track"><i style="width:10.570005534034312%"></i></div><strong>955톤 · 10.6%</strong></div><div class="mix-row"><span>D350</span><div class="mix-track"><i style="width:16.037631433314885%"></i></div><strong>1,449톤 · 16.0%</strong></div><div class="mix-row"><span>D400</span><div class="mix-track"><i style="width:18.118428334255672%"></i></div><strong>1,637톤 · 18.1%</strong></div><div class="mix-row"><span>D500</span><div class="mix-track"><i style="width:55.27393469839513%"></i></div><strong>4,994톤 · 55.3%</strong></div><div class="mix-row"><span>D600</span><div class="mix-track"><i style="width:0%"></i></div><strong>0톤 · 0.0%</strong></div><div class="callout" data-i18n="mix-callout">D500이 55.3%로 가장 높습니다. 중대구경 중심 생산에 따른 PC Bar·Concrete 원가 영향을 함께 관리해야 합니다.</div></article>
+    </div>
+    <div class="grid-3">
+      <article class="panel"><h2 data-i18n="judge1h">품질 판단</h2><p data-i18n="judge1p">Grade II·III 하자율은 목표 이내이나 Concrete Loss와 원가는 목표를 크게 초과했습니다.</p></article>
+      <article class="panel"><h2 data-i18n="judge2h">운영 판단</h2><p data-i18n="judge2p">생산 목표는 초과했지만 유지보수비 ₫124,376,562와 정지시간을 다음 달 생산계획에 반영해야 합니다.</p></article>
+      <article class="panel"><h2 data-i18n="judge3h">재고 운영 판단</h2><p data-i18n="judge3p">5월말 완제품 재고는 2,231EA로 전월 대비 15.1% 감소했습니다. 누적 출하 14,362EA와 불량 재고 544EA를 함께 관리해야 합니다.</p></article>
+    </div>
+  </section>
+
+  <section id="production" class="view">
+    <div class="kpi-grid">
+      <article class="kpi"><span data-i18n="pkpi1">5월말 완제품 재고</span><strong>2,231EA</strong><small data-i18n="pkpi1n">전월 대비 15.1% 감소</small></article>
+      <article class="kpi"><span data-i18n="pkpi2">1~5월 평균 재고</span><strong>2,338EA</strong><small data-i18n="pkpi2n">월말 잔량 평균</small></article>
+      <article class="kpi"><span data-i18n="pkpi3">누적 생산</span><strong>14,545EA</strong><small>38,063톤</small></article>
+      <article class="kpi"><span data-i18n="pkpi4">누적 출하</span><strong>14,362EA</strong><small>159,572m</small></article>
+      <article class="kpi"><span data-i18n="pkpi5">누적 반품</span><strong>80EA</strong><small>931m</small></article>
+      <article class="kpi"><span data-i18n="pkpi6">불량 재고</span><strong class="bad">544EA</strong><small>Grade II 474 · III 70</small></article>
+    </div>
+    <div class="grid-2">
+      <article class="panel"><h2 data-i18n="pchart1h">생산량 추이</h2><div class="legend"><span><i style="background:#1677c8"></i><span data-i18n="leg-prod">생산</span></span><span><i style="background:#8a98a8"></i><span data-i18n="leg-plan">계획</span></span></div><svg class="chart-svg" viewBox="0 0 720 250" role="img"><line x1="46" y1="214" x2="702" y2="214" stroke="#e4e9ef"/><text x="38" y="218" text-anchor="end">0</text><line x1="46" y1="165" x2="702" y2="165" stroke="#e4e9ef"/><text x="38" y="169" text-anchor="end">2,500</text><line x1="46" y1="116" x2="702" y2="116" stroke="#e4e9ef"/><text x="38" y="120" text-anchor="end">5,000</text><line x1="46" y1="67" x2="702" y2="67" stroke="#e4e9ef"/><text x="38" y="71" text-anchor="end">7,500</text><line x1="46" y1="18" x2="702" y2="18" stroke="#e4e9ef"/><text x="38" y="22" text-anchor="end">10,000</text><polyline points="46,74.19319999999999 210,140.892 374,47.9292 538,24.0564 702,36.914" fill="none" stroke="#1677c8" stroke-width="3" stroke-linejoin="round"/><circle cx="46" cy="74.19319999999999" r="4" fill="#1677c8"><title>생산: 7,133</title></circle><circle cx="210" cy="140.892" r="4" fill="#1677c8"><title>생산: 3,730</title></circle><circle cx="374" cy="47.9292" r="4" fill="#1677c8"><title>생산: 8,473</title></circle><circle cx="538" cy="24.0564" r="4" fill="#1677c8"><title>생산: 9,691</title></circle><circle cx="702" cy="36.914" r="4" fill="#1677c8"><title>생산: 9,035</title></circle><polyline points="46,96.4 210,76.8 374,57.2 538,57.2 702,57.2" fill="none" stroke="#8a98a8" stroke-width="3" stroke-linejoin="round"/><circle cx="46" cy="96.4" r="4" fill="#8a98a8"><title>계획: 6,000</title></circle><circle cx="210" cy="76.8" r="4" fill="#8a98a8"><title>계획: 7,000</title></circle><circle cx="374" cy="57.2" r="4" fill="#8a98a8"><title>계획: 8,000</title></circle><circle cx="538" cy="57.2" r="4" fill="#8a98a8"><title>계획: 8,000</title></circle><circle cx="702" cy="57.2" r="4" fill="#8a98a8"><title>계획: 8,000</title></circle><text x="46" y="240" text-anchor="middle" data-i18n="m1">1월</text><text x="210" y="240" text-anchor="middle" data-i18n="m2">2월</text><text x="374" y="240" text-anchor="middle" data-i18n="m3">3월</text><text x="538" y="240" text-anchor="middle" data-i18n="m4">4월</text><text x="702" y="240" text-anchor="middle" data-i18n="m5">5월</text></svg></article>
+      <article class="panel"><h2 data-i18n="pchart2h">Concrete Grade Mix</h2><div class="mix-row"><span>C80</span><div class="mix-track"><i style="width:55.25179856115108%"></i></div><strong>4,992톤 · 55.3%</strong></div><div class="mix-row"><span>C90</span><div class="mix-track"><i style="width:44.74820143884892%"></i></div><strong>4,043톤 · 44.7%</strong></div><div class="callout" data-i18n="cgm-callout">C80 4,992톤, C90 4,043톤입니다.</div></article>
+    </div>
+    <div class="grid-2">
+      <article class="panel"><h2 data-i18n="ichart1h">재고·출하 추이</h2><div class="legend"><span><i style="background:#b54708"></i><span data-i18n="leg-inv">재고 EA</span></span><span><i style="background:#1677c8"></i><span data-i18n="leg-ship">출하 EA</span></span></div><svg class="chart-svg" viewBox="0 0 720 250" role="img"><line x1="46" y1="214" x2="702" y2="214" stroke="#e4e9ef"/><text x="38" y="218" text-anchor="end">0</text><line x1="46" y1="165" x2="702" y2="165" stroke="#e4e9ef"/><text x="38" y="169" text-anchor="end">1,250</text><line x1="46" y1="116" x2="702" y2="116" stroke="#e4e9ef"/><text x="38" y="120" text-anchor="end">2,500</text><line x1="46" y1="67" x2="702" y2="67" stroke="#e4e9ef"/><text x="38" y="71" text-anchor="end">3,750</text><line x1="46" y1="18" x2="702" y2="18" stroke="#e4e9ef"/><text x="38" y="22" text-anchor="end">5,000</text><polyline points="46,138.1088 210,123.5264 374,112.5504 538,111.0216 702,126.5448" fill="none" stroke="#b54708" stroke-width="3" stroke-linejoin="round"/><circle cx="46" cy="138.1088" r="4" fill="#b54708"><title>재고 EA: 1,936</title></circle><circle cx="210" cy="123.5264" r="4" fill="#b54708"><title>재고 EA: 2,308</title></circle><circle cx="374" cy="112.5504" r="4" fill="#b54708"><title>재고 EA: 2,588</title></circle><circle cx="538" cy="111.0216" r="4" fill="#b54708"><title>재고 EA: 2,627</title></circle><circle cx="702" cy="126.5448" r="4" fill="#b54708"><title>재고 EA: 2,231</title></circle><polyline points="46,121.7624 210,172.9184 374,115.804 538,58.964 702,37.5608" fill="none" stroke="#1677c8" stroke-width="3" stroke-linejoin="round"/><circle cx="46" cy="121.7624" r="4" fill="#1677c8"><title>출하 EA: 2,353</title></circle><circle cx="210" cy="172.9184" r="4" fill="#1677c8"><title>출하 EA: 1,048</title></circle><circle cx="374" cy="115.804" r="4" fill="#1677c8"><title>출하 EA: 2,505</title></circle><circle cx="538" cy="58.964" r="4" fill="#1677c8"><title>출하 EA: 3,955</title></circle><circle cx="702" cy="37.5608" r="4" fill="#1677c8"><title>출하 EA: 4,501</title></circle><text x="46" y="240" text-anchor="middle" data-i18n="m1">1월</text><text x="210" y="240" text-anchor="middle" data-i18n="m2">2월</text><text x="374" y="240" text-anchor="middle" data-i18n="m3">3월</text><text x="538" y="240" text-anchor="middle" data-i18n="m4">4월</text><text x="702" y="240" text-anchor="middle" data-i18n="m5">5월</text></svg></article>
+      <article class="panel"><h2 data-i18n="log-kpi-h">5월 물류 KPI</h2>
+        <table><tbody>
+          <tr><th data-i18n="log-th1">완제품 재고</th><td class="num">2,231EA</td></tr>
+          <tr><th data-i18n="log-th2">출하</th><td class="num">4,501EA · 48,012m · 11,151톤</td></tr>
+          <tr><th data-i18n="log-th3">반품</th><td class="num">31EA · 96톤</td></tr>
+          <tr><th data-i18n="log-th4">반품률</th><td class="num">0.7%</td></tr>
+        </tbody></table>
+        <div class="callout" data-i18n="log-callout">출하량 확대와 함께 반품이 31EA로 증가했습니다. D400·D500 현장 반품 원인을 프로젝트별로 분리해 확인해야 합니다.</div>
+      </article>
+    </div>
+    <article class="panel"><h2 data-i18n="inv-table-h">월별 재고·출하·반품</h2>
+      <table><thead><tr><th data-i18n="t-cat">구분</th><th data-i18n="m1">1월</th><th data-i18n="m2">2월</th><th data-i18n="m3">3월</th><th data-i18n="m4">4월</th><th data-i18n="m5">5월</th></tr></thead><tbody>
+        <tr><th data-i18n="inv-row1">재고(EA)</th><td class="num">1,936</td><td class="num">2,308</td><td class="num">2,588</td><td class="num">2,627</td><td class="num">2,231</td></tr>
+        <tr><th data-i18n="inv-row2">출하(EA)</th><td class="num">2,353</td><td class="num">1,048</td><td class="num">2,505</td><td class="num">3,955</td><td class="num">4,501</td></tr>
+        <tr><th data-i18n="inv-row3">반품(EA)</th><td class="num">11</td><td class="num">16</td><td class="num">10</td><td class="num">12</td><td class="num">31</td></tr>
+        <tr><th data-i18n="inv-row4">반품률</th><td class="num">0.5%</td><td class="num">1.5%</td><td class="num">0.4%</td><td class="num">0.3%</td><td class="num">0.7%</td></tr>
+      </tbody></table>
+      <div class="callout" data-i18n-html="inv-note"><strong>누적 재고 흐름:</strong> 1~5월 생산 14,545EA, 출하 14,362EA, 반품 80EA입니다. 재고는 월말 잔량이므로 월별 수치를 단순 합산하지 않고 평균·증감·누적 입출고로 관리합니다.</div>
+    </article>
+  </section>
+
+  <section id="quality" class="view">
+    <div class="grid-2">
+      <article class="panel"><h2 data-i18n="q-kpi-h">품질 KPI 대비</h2><div class="quality-list">
+        <div class="quality-item"><span data-i18n="qi1">Grade II 하자율</span><div class="quality-track"><i class="good" style="width:32.5%"></i></div><strong>0.91% / 목표 2.8%</strong></div>
+        <div class="quality-item"><span data-i18n="qi2">Grade III 하자율</span><div class="quality-track"><i class="good" style="width:36.15384615384615%"></i></div><strong>0.47% / 목표 1.3%</strong></div>
+        <div class="quality-item"><span data-i18n="qi3">Concrete Loss</span><div class="quality-track"><i class="bad" style="width:100%"></i></div><strong>11.18% / 목표 7%</strong></div>
+        <div class="quality-item"><span data-i18n="qi4">Crushed Sand</span><div class="quality-track"><i class="watch" style="width:83.33333333333334%"></i></div><strong>50% / 목표 60%</strong></div>
+        <div class="quality-item"><span data-i18n="qi5">Concrete 원가</span><div class="quality-track"><i class="bad" style="width:100%"></i></div><strong>₫507,455 / 목표 ₫395,000</strong></div>
+      </div></article>
+      <article class="panel"><h2 data-i18n="defect-h">하자 구성</h2>
+        <table><thead><tr><th data-i18n="t-cat">구분</th><th data-i18n="t-prod">생산</th><th data-i18n="t-ret">반품</th><th data-i18n="t-inv">재고</th><th data-i18n="t-total">합계</th></tr></thead><tbody>
+          <tr><th>Grade II</th><td class="num">25EA</td><td class="num">9EA</td><td class="num">3EA</td><td class="num">37EA</td></tr>
+          <tr><th>Grade III</th><td class="num">15EA</td><td class="num">3EA</td><td class="num">1EA</td><td class="num">19EA</td></tr>
+        </tbody></table>
+        <div class="callout" data-i18n="defect-callout">주요 Grade II 원인은 Dry·Sticky·Pitted 17EA와 Crack 12EA입니다. Grade III는 Deformed flange 14EA가 집중 발생했습니다.</div>
+      </article>
+    </div>
+    <div class="grid-3">
+      <article class="panel"><h2 data-i18n="cl-h">Concrete Loss</h2><strong class="kpi-number">11.2%</strong><p data-i18n="cl-p">목표 대비 +4.18%p. 배합 투입량과 ERP 사용량 차이의 일별 원인분석이 필요합니다.</p></article>
+      <article class="panel"><h2 data-i18n="cc-h">Concrete 원가</h2><strong class="kpi-number">₫507,455/톤</strong><p data-i18n="cc-p">계획 ₫395,000/톤 대비 28.5% 높습니다.</p></article>
+      <article class="panel"><h2 data-i18n="cs-h">Crushed Sand</h2><strong class="kpi-number">50.0%</strong><p data-i18n="cs-p">계획 60% 대비 10%p 부족합니다. 품질 적합성과 원재료 공급을 함께 점검해야 합니다.</p></article>
+    </div>
+  </section>
+
+  <section id="facility" class="view">
+    <div class="grid-2">
+      <article class="panel"><h2 data-i18n="maint-h">유지보수비 상위 설비</h2><div class="bar-row"><span>Crane 1~15</span><div class="bar-track"><i style="width:100%"></i></div><strong>49,147,500 VND</strong></div><div class="bar-row"><span>Utility system</span><div class="bar-track"><i style="width:42.69247876290758%"></i></div><strong>20,982,286 VND</strong></div><div class="bar-row"><span>Demolding conveyor</span><div class="bar-track"><i style="width:37.66580192278346%"></i></div><strong>18,511,800 VND</strong></div><div class="bar-row"><span>Batching plant</span><div class="bar-track"><i style="width:34.68619970496973%"></i></div><strong>17,047,400 VND</strong></div><div class="bar-row"><span>Spinning machine</span><div class="bar-track"><i style="width:17.701815962154736%"></i></div><strong>8,700,000 VND</strong></div><div class="source" data-i18n="maint-source">5월 총 유지보수비 ₫124,376,562</div></article>
+      <article class="panel"><h2 data-i18n="dt-h">설비 정지 현황</h2>
+        <table><tbody>
+          <tr><th data-i18n="dt-r1">정상 작업 중 정지</th><td class="num">8시간 30분</td></tr>
+          <tr><th data-i18n="dt-r2">생산 중단 정지</th><td class="num">55분</td></tr>
+          <tr><th data-i18n="dt-r3">총 정지시간</th><td class="num">9시간 25분</td></tr>
+          <tr><th data-i18n="dt-r4">발생 건수</th><td class="num">7건</td></tr>
+        </tbody></table>
+        <div class="callout" data-i18n="dt-callout">Spinning machine 6시간 정지가 가장 큽니다. Crane과 Utility는 비용 상위 설비이므로 예방보전 항목을 별도 관리해야 합니다.</div>
+      </article>
+    </div>
+    <div class="grid-3">
+      <article class="panel"><h2 data-i18n="safety-h">안전</h2><table><tbody><tr><th data-i18n="sf1">중대사고</th><td class="num">0건</td></tr><tr><th data-i18n="sf2">경미사고</th><td class="num">0건</td></tr><tr><th data-i18n="sf3">안전교육</th><td class="num">0.5시간/인</td></tr><tr><th data-i18n="sf4">안전활동</th><td class="num">1건</td></tr></tbody></table></article>
+      <article class="panel"><h2 data-i18n="waste-h">폐기물 처리비</h2><div class="bar-row"><span>일반·산업폐기물</span><div class="bar-track"><i style="width:2%"></i></div><strong>760,000 VND</strong></div><div class="bar-row"><span>Wood Ash</span><div class="bar-track"><i style="width:28.367146304406116%"></i></div><strong>12,696,000 VND</strong></div><div class="bar-row"><span>Debris·Concrete</span><div class="bar-track"><i style="width:100%"></i></div><strong>44,756,000 VND</strong></div><div class="bar-row"><span>Sludge</span><div class="bar-track"><i style="width:2%"></i></div><strong>0 VND</strong></div><div class="bar-row"><span>Hazardous Waste</span><div class="bar-track"><i style="width:22.343372955581376%"></i></div><strong>10,000,000 VND</strong></div><div class="source" data-i18n="waste-source">5월 처리비 합계 ₫68,212,000</div></article>
+      <article class="panel"><h2 data-i18n="ggbs-h">GGBS</h2><table><tbody><tr><th data-i18n="gg1">5월 입고</th><td class="num">915.32톤</td></tr><tr><th data-i18n="gg2">BCT Trailer</th><td class="num">380.93톤</td></tr><tr><th data-i18n="gg3">Detention</th><td class="num">₫0</td></tr><tr><th data-i18n="gg4">4월말 잔량</th><td class="num">534.39톤</td></tr><tr><th data-i18n="gg5">5월말 잔량</th><td class="num">입력 대기</td></tr></tbody></table></article>
+    </div>
+  </section>
+
+  <section id="sources" class="view">
+    <article class="panel"><h2 data-i18n="src1h">원본 파일</h2><ul><li>260605 PILE_Monthly Business Report_May_2026 (Rev.0).xlsx</li><li>VGSI-PL-PD PRODUCTION MONTHLY REPORT-MAY2026.xlsx</li><li>3년간 VGSI Pile 상반기 실적(KPI) 대비표 25.07.10.pptx</li></ul></article>
+    <article class="panel" style="margin-top:14px"><h2 data-i18n="src2h">지표별 셀 출처</h2><table><thead><tr><th data-i18n="s-col1">보고 항목</th><th data-i18n="s-col2">원본</th><th data-i18n="s-col3">시트·셀</th></tr></thead><tbody>
+      <tr><td data-i18n="sr1">생산량·제품 Mix</td><td>PRODUCTION MONTHLY REPORT</td><td>Summary F5:G6, A_Production I5:I18</td></tr>
+      <tr><td data-i18n="sr2">품질·불량률</td><td>PILE Monthly Business Report</td><td>E_Quality J4:J96, e1_Defected Qty J5:J17</td></tr>
+      <tr><td data-i18n="sr3">설비 정지·수선비</td><td>PRODUCTION MONTHLY REPORT</td><td>Maint L32:M33, L56:L80</td></tr>
+      <tr><td data-i18n="sr4">안전·환경</td><td>PRODUCTION MONTHLY REPORT</td><td>E_HSE I3:I16</td></tr>
+      <tr><td data-i18n="sr5">재고·출하·반품</td><td>PILE Monthly Business Report</td><td>f1_PILE K97:K100, R47:T65</td></tr>
+      <tr><td data-i18n="sr6">폐기물</td><td>PRODUCTION MONTHLY REPORT</td><td>e2_Waste J44:O44</td></tr>
+      <tr><td data-i18n="sr7">GGBS</td><td>PILE Monthly Business Report</td><td>G_GGBS AC15:AF37</td></tr>
+    </tbody></table>
+    <div class="callout" data-i18n="src-callout">보안 적용 Excel을 읽기 전용으로 열어 표시값을 추출했습니다. 원본의 참조·나눗셈 오류 수식 영역은 앱 KPI에서 제외하고, 실제 값이 존재하는 2026년 5월 열만 사용했습니다.</div></article>
+  </section>
+</main>
+<script>
+const P={
+  ko:{'pile-title':'월간 경영보고 대시보드','pile-sub':'2026년 5월 · Company OneDrive KPI 보고항목 + 생산·품질 Excel 통합','pile-meta1':'보고 기준 2026년 5월','pile-meta2':'생성','tab-summary':'경영 요약','tab-production':'생산·재고·출하','tab-quality':'품질·원가','tab-facility':'설비·안전·환경','tab-sources':'원본 출처','kpi-s1':'5월 생산량','kpi-s1n':'목표 대비 112.9%','kpi-s2':'누계 생산량','kpi-s2n':'연간 목표 대비 42.3%','kpi-s3':'Grade II 하자율','kpi-s3n':'목표 2.8%','kpi-s4':'Concrete Loss','kpi-s4n':'목표 7.0%','kpi-s5':'설비 정지시간','kpi-s5n':'7건 발생','kpi-s6':'안전사고','kpi-s6n':'무재해 159일','al1h':'생산 목표 초과','al1p':'5월 생산 9,035톤으로 목표 대비 112.9% 달성했습니다.','al2h':'Concrete Loss 개선 필요','al2p':'실적 11.2%로 목표 7.0% 대비 4.18%p 초과했습니다.','al3h':'Concrete 원가 상승','al3p':'평균 ₫507,455/톤으로 계획 대비 28.5% 높습니다.','al4h':'완제품 재고 감소','al4p':'5월말 2,231EA로 전월 대비 -15.1% 감소했습니다.','al5h':'안전사고 Zero','al5p':'5월 중대·경미 사고 0건이며 무재해 159일을 기록했습니다.','chart1h':'월별 생산 실적','leg-actual':'실적','leg-plan':'계획','chart2h':'5월 제품 Mix','mix-callout':'D500이 55.3%로 가장 높습니다. 중대구경 중심 생산에 따른 PC Bar·Concrete 원가 영향을 함께 관리해야 합니다.','m1':'1월','m2':'2월','m3':'3월','m4':'4월','m5':'5월','judge1h':'품질 판단','judge1p':'Grade II·III 하자율은 목표 이내이나 Concrete Loss와 원가는 목표를 크게 초과했습니다.','judge2h':'운영 판단','judge2p':'생산 목표는 초과했지만 유지보수비 ₫124,376,562와 정지시간을 다음 달 생산계획에 반영해야 합니다.','judge3h':'재고 운영 판단','judge3p':'5월말 완제품 재고는 2,231EA로 전월 대비 15.1% 감소했습니다. 누적 출하 14,362EA와 불량 재고 544EA를 함께 관리해야 합니다.','pkpi1':'5월말 완제품 재고','pkpi1n':'전월 대비 15.1% 감소','pkpi2':'1~5월 평균 재고','pkpi2n':'월말 잔량 평균','pkpi3':'누적 생산','pkpi4':'누적 출하','pkpi5':'누적 반품','pkpi6':'불량 재고','pchart1h':'생산량 추이','leg-prod':'생산','pchart2h':'Concrete Grade Mix','cgm-callout':'C80 4,992톤, C90 4,043톤입니다.','ichart1h':'재고·출하 추이','leg-inv':'재고 EA','leg-ship':'출하 EA','log-kpi-h':'5월 물류 KPI','log-th1':'완제품 재고','log-th2':'출하','log-th3':'반품','log-th4':'반품률','log-callout':'출하량 확대와 함께 반품이 31EA로 증가했습니다. D400·D500 현장 반품 원인을 프로젝트별로 분리해 확인해야 합니다.','inv-table-h':'월별 재고·출하·반품','t-cat':'구분','inv-row1':'재고(EA)','inv-row2':'출하(EA)','inv-row3':'반품(EA)','inv-row4':'반품률','inv-note':'<strong>누적 재고 흐름:</strong> 1~5월 생산 14,545EA, 출하 14,362EA, 반품 80EA입니다. 재고는 월말 잔량이므로 월별 수치를 단순 합산하지 않고 평균·증감·누적 입출고로 관리합니다.','q-kpi-h':'품질 KPI 대비','qi1':'Grade II 하자율','qi2':'Grade III 하자율','qi3':'Concrete Loss','qi4':'Crushed Sand','qi5':'Concrete 원가','defect-h':'하자 구성','t-prod':'생산','t-ret':'반품','t-inv':'재고','t-total':'합계','defect-callout':'주요 Grade II 원인은 Dry·Sticky·Pitted 17EA와 Crack 12EA입니다. Grade III는 Deformed flange 14EA가 집중 발생했습니다.','cl-h':'Concrete Loss','cl-p':'목표 대비 +4.18%p. 배합 투입량과 ERP 사용량 차이의 일별 원인분석이 필요합니다.','cc-h':'Concrete 원가','cc-p':'계획 ₫395,000/톤 대비 28.5% 높습니다.','cs-h':'Crushed Sand','cs-p':'계획 60% 대비 10%p 부족합니다. 품질 적합성과 원재료 공급을 함께 점검해야 합니다.','maint-h':'유지보수비 상위 설비','maint-source':'5월 총 유지보수비 ₫124,376,562','dt-h':'설비 정지 현황','dt-r1':'정상 작업 중 정지','dt-r2':'생산 중단 정지','dt-r3':'총 정지시간','dt-r4':'발생 건수','dt-callout':'Spinning machine 6시간 정지가 가장 큽니다. Crane과 Utility는 비용 상위 설비이므로 예방보전 항목을 별도 관리해야 합니다.','safety-h':'안전','sf1':'중대사고','sf2':'경미사고','sf3':'안전교육','sf4':'안전활동','waste-h':'폐기물 처리비','waste-source':'5월 처리비 합계 ₫68,212,000','ggbs-h':'GGBS','gg1':'5월 입고','gg2':'BCT Trailer','gg3':'Detention','gg4':'4월말 잔량','gg5':'5월말 잔량','src1h':'원본 파일','src2h':'지표별 셀 출처','s-col1':'보고 항목','s-col2':'원본','s-col3':'시트·셀','sr1':'생산량·제품 Mix','sr2':'품질·불량률','sr3':'설비 정지·수선비','sr4':'안전·환경','sr5':'재고·출하·반품','sr6':'폐기물','sr7':'GGBS','src-callout':'보안 적용 Excel을 읽기 전용으로 열어 표시값을 추출했습니다. 원본의 참조·나눗셈 오류 수식 영역은 앱 KPI에서 제외하고, 실제 값이 존재하는 2026년 5월 열만 사용했습니다.'},
+  en:{'pile-title':'Monthly Management Report','pile-sub':'May 2026 · OneDrive KPI Report + Production/Quality Excel Integration','pile-meta1':'Report Period: May 2026','pile-meta2':'Generated','tab-summary':'Summary','tab-production':'Production·Inventory·Shipment','tab-quality':'Quality·Cost','tab-facility':'Facility·Safety·Environment','tab-sources':'Source Files','kpi-s1':'May Production','kpi-s1n':'112.9% vs Target','kpi-s2':'Cumulative Production','kpi-s2n':'42.3% vs Annual Target','kpi-s3':'Grade II Defect Rate','kpi-s3n':'Target 2.8%','kpi-s4':'Concrete Loss','kpi-s4n':'Target 7.0%','kpi-s5':'Equipment Downtime','kpi-s5n':'7 incidents','kpi-s6':'Safety Incidents','kpi-s6n':'159 accident-free days','al1h':'Production Target Exceeded','al1p':'May production of 9,035 tons achieved 112.9% of target.','al2h':'Concrete Loss Needs Improvement','al2p':'Actual 11.2% exceeded 7.0% target by 4.18%p.','al3h':'Concrete Cost Increase','al3p':'Average ₫507,455/ton is 28.5% above plan.','al4h':'Finished Goods Inventory Decrease','al4p':'End-May 2,231EA, down 15.1% from previous month.','al5h':'Zero Safety Incidents','al5p':'0 major/minor incidents in May, 159 consecutive accident-free days.','chart1h':'Monthly Production','leg-actual':'Actual','leg-plan':'Plan','chart2h':'May Product Mix','mix-callout':'D500 accounts for the highest at 55.3%. PC Bar and Concrete cost impacts from large-diameter production should be managed together.','m1':'Jan','m2':'Feb','m3':'Mar','m4':'Apr','m5':'May','judge1h':'Quality Assessment','judge1p':'Grade II/III defect rates are within target, but Concrete Loss and cost significantly exceed targets.','judge2h':'Operations Assessment','judge2p':'Production target exceeded, but maintenance cost ₫124,376,562 and downtime should be reflected in next month\'s plan.','judge3h':'Inventory Assessment','judge3p':'End-May finished goods inventory of 2,231EA decreased 15.1% MoM. Cumulative shipment 14,362EA and defective inventory 544EA should be managed together.','pkpi1':'End-May Finished Goods','pkpi1n':'Down 15.1% MoM','pkpi2':'Jan-May Avg Inventory','pkpi2n':'Month-end balance average','pkpi3':'Cumulative Production','pkpi4':'Cumulative Shipment','pkpi5':'Cumulative Returns','pkpi6':'Defective Inventory','pchart1h':'Production Trend','leg-prod':'Production','pchart2h':'Concrete Grade Mix','cgm-callout':'C80: 4,992 tons, C90: 4,043 tons.','ichart1h':'Inventory · Shipment Trend','leg-inv':'Inventory EA','leg-ship':'Shipment EA','log-kpi-h':'May Logistics KPI','log-th1':'Finished Goods','log-th2':'Shipment','log-th3':'Returns','log-th4':'Return Rate','log-callout':'Returns increased to 31EA with expanded shipments. D400/D500 site return causes should be analyzed by project.','inv-table-h':'Monthly Inventory · Shipment · Returns','t-cat':'Category','inv-row1':'Inventory(EA)','inv-row2':'Shipment(EA)','inv-row3':'Returns(EA)','inv-row4':'Return Rate','inv-note':'<strong>Cumulative flow:</strong> 1–5 month production 14,545EA, shipment 14,362EA, returns 80EA. Inventory is month-end balance — manage by average/change/cumulative in-out, not simple sum.','q-kpi-h':'Quality KPI vs Target','qi1':'Grade II Defect Rate','qi2':'Grade III Defect Rate','qi3':'Concrete Loss','qi4':'Crushed Sand','qi5':'Concrete Cost','defect-h':'Defect Breakdown','t-prod':'Production','t-ret':'Returns','t-inv':'Inventory','t-total':'Total','defect-callout':'Main Grade II causes: Dry·Sticky·Pitted 17EA and Crack 12EA. Grade III concentrated in Deformed flange 14EA.','cl-h':'Concrete Loss','cl-p':'+4.18%p vs target. Daily root cause analysis of the difference between mix input and ERP consumption is needed.','cc-h':'Concrete Cost','cc-p':'28.5% above planned ₫395,000/ton.','cs-h':'Crushed Sand','cs-p':'10%p below planned 60%. Quality suitability and raw material supply should be checked together.','maint-h':'Top Maintenance Cost Equipment','maint-source':'May total maintenance cost ₫124,376,562','dt-h':'Equipment Downtime Status','dt-r1':'Downtime during normal operation','dt-r2':'Production halt downtime','dt-r3':'Total Downtime','dt-r4':'Incidents','dt-callout':'Spinning machine has the largest downtime at 6 hours. Crane and Utility are top-cost equipment — preventive maintenance items should be managed separately.','safety-h':'Safety','sf1':'Major Incidents','sf2':'Minor Incidents','sf3':'Safety Training','sf4':'Safety Activities','waste-h':'Waste Treatment Costs','waste-source':'May total treatment cost ₫68,212,000','ggbs-h':'GGBS','gg1':'May Receipt','gg2':'BCT Trailer','gg3':'Detention','gg4':'End-Apr Balance','gg5':'End-May Balance','src1h':'Source Files','src2h':'Cell Source by Indicator','s-col1':'Report Item','s-col2':'Source','s-col3':'Sheet·Cell','sr1':'Production·Product Mix','sr2':'Quality·Defect Rate','sr3':'Equipment Downtime·Repair Cost','sr4':'Safety·Environment','sr5':'Inventory·Shipment·Returns','sr6':'Waste','sr7':'GGBS','src-callout':'Security-protected Excel files were opened read-only to extract displayed values. Reference/division error formula areas are excluded from app KPIs, using only the May 2026 column with actual values.'},
+  vi:{'pile-title':'Báo cáo quản lý hàng tháng','pile-sub':'Tháng 5/2026 · KPI OneDrive Công ty + Tích hợp Excel Sản xuất/Chất lượng','pile-meta1':'Kỳ báo cáo: Tháng 5/2026','pile-meta2':'Tạo lúc','tab-summary':'Tóm tắt','tab-production':'SX·Tồn kho·Xuất hàng','tab-quality':'Chất lượng·Chi phí','tab-facility':'Thiết bị·An toàn·MT','tab-sources':'Nguồn dữ liệu','kpi-s1':'Sản lượng tháng 5','kpi-s1n':'112,9% so với mục tiêu','kpi-s2':'Sản lượng lũy kế','kpi-s2n':'42,3% so với MT năm','kpi-s3':'Tỷ lệ lỗi Grade II','kpi-s3n':'Mục tiêu 2,8%','kpi-s4':'Concrete Loss','kpi-s4n':'Mục tiêu 7,0%','kpi-s5':'Thời gian dừng thiết bị','kpi-s5n':'7 sự cố','kpi-s6':'Tai nạn an toàn','kpi-s6n':'159 ngày không TNLĐ','al1h':'Vượt mục tiêu sản xuất','al1p':'Sản xuất tháng 5 đạt 9.035 tấn, 112,9% mục tiêu.','al2h':'Cần cải thiện Concrete Loss','al2p':'Thực tế 11,2% vượt mục tiêu 7,0% là 4,18%p.','al3h':'Chi phí Concrete tăng','al3p':'Trung bình ₫507.455/tấn, cao hơn kế hoạch 28,5%.','al4h':'Giảm tồn kho thành phẩm','al4p':'Cuối tháng 5 còn 2.231EA, giảm 15,1% so với tháng trước.','al5h':'Không có tai nạn','al5p':'Không có TNLĐ lớn/nhỏ tháng 5, đạt 159 ngày liên tiếp.','chart1h':'Sản lượng hàng tháng','leg-actual':'Thực tế','leg-plan':'Kế hoạch','chart2h':'Cơ cấu SP tháng 5','mix-callout':'D500 chiếm tỷ lệ cao nhất là 55,3%. Cần quản lý đồng thời tác động chi phí PC Bar và Concrete từ sản xuất đường kính lớn.','m1':'Th.1','m2':'Th.2','m3':'Th.3','m4':'Th.4','m5':'Th.5','judge1h':'Đánh giá chất lượng','judge1p':'Tỷ lệ lỗi Grade II/III trong mục tiêu, nhưng Concrete Loss và chi phí vượt mục tiêu đáng kể.','judge2h':'Đánh giá vận hành','judge2p':'Vượt mục tiêu SX, nhưng chi phí BT ₫124.376.562 và thời gian dừng cần đưa vào kế hoạch tháng sau.','judge3h':'Đánh giá tồn kho','judge3p':'Tồn kho TP cuối T5 là 2.231EA, giảm 15,1% so với T4. Cần quản lý xuất hàng lũy kế 14.362EA và tồn kho lỗi 544EA.','pkpi1':'Tồn kho TP cuối T5','pkpi1n':'Giảm 15,1% so với T4','pkpi2':'TB tồn kho T1-5','pkpi2n':'Bình quân cuối tháng','pkpi3':'SX lũy kế','pkpi4':'Xuất hàng lũy kế','pkpi5':'Trả hàng lũy kế','pkpi6':'Tồn kho lỗi','pchart1h':'Xu hướng sản xuất','leg-prod':'Thực tế','pchart2h':'Cơ cấu Concrete Grade','cgm-callout':'C80: 4.992 tấn, C90: 4.043 tấn.','ichart1h':'Xu hướng tồn kho · xuất hàng','leg-inv':'Tồn kho EA','leg-ship':'Xuất hàng EA','log-kpi-h':'KPI Logistics tháng 5','log-th1':'Tồn kho TP','log-th2':'Xuất hàng','log-th3':'Trả hàng','log-th4':'Tỷ lệ trả hàng','log-callout':'Trả hàng tăng lên 31EA cùng với mở rộng xuất hàng. Cần phân tích nguyên nhân trả hàng D400/D500 theo từng dự án.','inv-table-h':'Tồn kho · Xuất hàng · Trả hàng hàng tháng','t-cat':'Phân loại','inv-row1':'Tồn kho(EA)','inv-row2':'Xuất hàng(EA)','inv-row3':'Trả hàng(EA)','inv-row4':'Tỷ lệ trả hàng','inv-note':'<strong>Dòng chảy lũy kế:</strong> T1-5 SX 14.545EA, XH 14.362EA, TH 80EA. Tồn kho là số dư cuối tháng — quản lý theo bình quân/biến động/nhập-xuất lũy kế, không cộng đơn giản.','q-kpi-h':'KPI Chất lượng so với MT','qi1':'Tỷ lệ lỗi Grade II','qi2':'Tỷ lệ lỗi Grade III','qi3':'Concrete Loss','qi4':'Crushed Sand','qi5':'Chi phí Concrete','defect-h':'Cơ cấu lỗi','t-prod':'Sản xuất','t-ret':'Trả hàng','t-inv':'Tồn kho','t-total':'Tổng','defect-callout':'Nguyên nhân Grade II chính: Dry·Sticky·Pitted 17EA và Crack 12EA. Grade III tập trung ở Deformed flange 14EA.','cl-h':'Concrete Loss','cl-p':'+4,18%p so với MT. Cần phân tích nguyên nhân hàng ngày cho chênh lệch giữa lượng phối trộn và tiêu thụ ERP.','cc-h':'Chi phí Concrete','cc-p':'Cao hơn kế hoạch ₫395.000/tấn là 28,5%.','cs-h':'Crushed Sand','cs-p':'Thấp hơn KH 60% là 10%p. Cần kiểm tra đồng thời tính phù hợp chất lượng và cung cấp nguyên liệu.','maint-h':'Thiết bị chi phí BT cao nhất','maint-source':'Tổng chi phí BT tháng 5 ₫124.376.562','dt-h':'Tình trạng dừng thiết bị','dt-r1':'Dừng trong SX bình thường','dt-r2':'Dừng do ngưng SX','dt-r3':'Tổng thời gian dừng','dt-r4':'Số sự cố','dt-callout':'Spinning machine dừng lâu nhất là 6 giờ. Crane và Utility là thiết bị chi phí cao — cần quản lý riêng các hạng mục bảo dưỡng dự phòng.','safety-h':'An toàn','sf1':'Tai nạn nghiêm trọng','sf2':'Tai nạn nhỏ','sf3':'Đào tạo ATLĐ','sf4':'Hoạt động ATLĐ','waste-h':'Chi phí xử lý chất thải','waste-source':'Tổng chi phí xử lý T5 ₫68.212.000','ggbs-h':'GGBS','gg1':'Nhập kho T5','gg2':'BCT Trailer','gg3':'Detention','gg4':'Tồn cuối T4','gg5':'Tồn cuối T5','src1h':'Tệp nguồn','src2h':'Nguồn ô tính theo chỉ số','s-col1':'Hạng mục báo cáo','s-col2':'Nguồn','s-col3':'Trang·Ô','sr1':'SX·Cơ cấu SP','sr2':'Chất lượng·Tỷ lệ lỗi','sr3':'Dừng thiết bị·Chi phí SC','sr4':'ATLĐ·Môi trường','sr5':'TK·XH·TH','sr6':'Chất thải','sr7':'GGBS','src-callout':'Tệp Excel bảo mật đã mở dưới dạng chỉ đọc để trích xuất giá trị hiển thị. Các vùng lỗi tham chiếu/chia bị loại khỏi KPI, chỉ sử dụng cột tháng 5/2026 có giá trị thực tế.'}
+};
+function applyLang(l){
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    if(P[l]?.[el.dataset.i18n]) el.textContent=P[l][el.dataset.i18n];
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach(el=>{
+    if(P[l]?.[el.dataset.i18nHtml]) el.innerHTML=P[l][el.dataset.i18nHtml];
+  });
+  document.querySelectorAll('.lang-btn').forEach(b=>b.classList.toggle('active',b.dataset.lang===l));
+  localStorage.setItem('pile-lang',l);
+}
+document.querySelectorAll('.lang-btn').forEach(b=>b.addEventListener('click',()=>applyLang(b.dataset.lang)));
+const showView=(view)=>{
+  const target=document.getElementById(view)?view:'summary';
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view===target));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===target));
+};
+document.querySelectorAll('.tab').forEach(button=>{
+  button.addEventListener('click',()=>{showView(button.dataset.view);history.replaceState(null,'','#'+button.dataset.view);});
+});
+showView(location.hash.slice(1));
+applyLang(localStorage.getItem('pile-lang')||'ko');
+</script>
+</body></html>
